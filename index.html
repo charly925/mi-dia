@@ -25,7 +25,7 @@ input,select{background:var(--card);border:1.5px solid var(--line);border-radius
 .ancho{width:100%;margin-top:10px}
 #desliza{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #desliza>div{flex:0 0 100%;scroll-snap-align:start;padding:0 2px}
-.puntos{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.puntos{display:none!important;justify-content:center;gap:8px;margin-bottom:10px}
 .puntos button{width:auto;padding:4px 14px;border-radius:99px}
 #reloj{font-size:72px;font-weight:800;text-align:center;line-height:1.1;margin-top:14px}
 #toca{width:100%;font-weight:500;background:var(--card);border:4px solid var(--c);border-radius:24px;padding:28px 20px;text-align:center;margin:16px 0}
@@ -105,7 +105,7 @@ nav button{font-size:24px!important;height:50px}nav .pri{background:var(--line)}
 </section>
 <section id="planear" hidden>
 <h1>Planear</h1>
-<div class="dos"><label>Desde<select id="de"></select></label><label>Hasta<select id="a"></select></label></div>
+<div class="dos"><label>Desde<input type="time" id="de"></label><label>Hasta<input type="time" id="a"></label></div>
 <label>¿Qué vas a hacer?<input id="que" placeholder="Ej. estudiar SQL"></label>
 <button class="pri ancho" id="guardar">Guardar horas</button>
 <p class="mut" id="aviso" style="margin:8px 0">Toca una hora para editarla.</p>
@@ -144,29 +144,29 @@ nav button{font-size:24px!important;height:50px}nav .pri{background:var(--line)}
 const $=s=>document.querySelector(s),dos=n=>String(n).padStart(2,'0');
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const colores=['#8b7cf0','#f2a65a','#4cbfa6','#ee7fa8','#5aa9e6','#c3c94f','#e56f6f','#a98467','#9aa0b5'];
-const base=[[0,'Dormir','sueno'],[7,'Desayuno','comida'],[8,'Estudiar','estudio'],[13,'Comida','comida'],[14,'Tarea y proyectos','estudio'],[18,'Ocio','ocio'],[21,'Cena','comida'],[22,'Libre','libre'],[23,'Dormir','sueno']];
-let d={plan:Array.from({length:24},(_,i)=>{const a=base.filter(p=>p[0]<=i).pop();return{t:a[1]}}),num:3,platos:{},mt:25,md:5,pausa:0,horas:{},tema:'',acento:'',aviso:true,sonido:true,vibra:true,fecha:'',real:{},activo:null,hist:{},pom:{},pausas:[],compras:[],usos:{},cumple:{},umbral:70,contar:false};
-try{Object.assign(d,JSON.parse(localStorage.getItem('midia'))||{})}catch(e){}
-const guarda=()=>{try{localStorage.setItem('midia',JSON.stringify(d))}catch(e){}};
+let d={plan:Array.from({length:1440},()=>({t:'Libre'})),num:3,platos:{},mt:25,md:5,pausa:0,horas:{},tema:'',acento:'',aviso:true,sonido:true,vibra:true,fecha:'',real:{},activo:null,hist:{},pom:{},pausas:[],compras:[],usos:{},cumple:{},umbral:70,contar:false};
+try{Object.assign(d,JSON.parse(localStorage.getItem('midia2'))||{})}catch(e){}
+const guarda=()=>{try{localStorage.setItem('midia2',JSON.stringify(d))}catch(e){}};
 
-const color=t=>colores[[...new Set(d.plan.map(p=>p.t))].indexOf(t)%colores.length];
-const hh=h=>(h%24)+':00';
+const color=t=>t==='Libre'?'var(--line)':colores[[...new Set(d.plan.map(p=>p.t))].filter(x=>x!=='Libre').indexOf(t)%colores.length];
+const minuto=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const hh=m=>Math.floor(m/60)%24+':'+dos(m%60);
 function bloques(){
-const ini=[...Array(24).keys()].filter(i=>d.plan[i].t!==d.plan[(i+23)%24].t);
-if(!ini.length)return[{de:0,n:24,t:d.plan[0].t}];
-return ini.map((de,k)=>({de,n:(ini[(k+1)%ini.length]-de+24)%24||24,t:d.plan[de].t}));
+const ini=[...Array(1440).keys()].filter(i=>d.plan[i].t!==d.plan[(i+1439)%1440].t);
+if(!ini.length)return[{de:0,n:1440,t:d.plan[0].t}];
+return ini.map((de,k)=>({de,n:(ini[(k+1)%ini.length]-de+1440)%1440||1440,t:d.plan[de].t}));
 }
-const esAhora=(b,h)=>(h-b.de+24)%24<b.n;
+const esAhora=(b,m)=>(m-b.de+1440)%1440<b.n;
 function lista(){
-const h=new Date().getHours();
+const h=minuto();
 $('#lista').innerHTML=$('#editar').innerHTML=bloques().map(b=>`<button class="bloque${esAhora(b,h)?' ya':''}" data-de="${b.de}" data-n="${b.n}" style="--c:${color(b.t)}"><time>${hh(b.de)} – ${hh(b.de+b.n)}</time><span>${esc(b.t)}</span></button>`).join('');
-let x=0;$('#circulo').style.background='conic-gradient('+d.plan.map(p=>`${color(p.t)} ${x}deg ${x+=15}deg`)+')';
+$('#circulo').style.background='conic-gradient('+bloques().flatMap(b=>b.de+b.n>1440?[[b.de,1440,b.t],[0,b.de+b.n-1440,b.t]]:[[b.de,b.de+b.n,b.t]]).sort((a,b)=>a[0]-b[0]).map(([x,y,t])=>`${color(t)} ${x/4}deg ${y/4}deg`).join(',')+')';
 avance();
 }
 const dur=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
 const H=36e5;
 const hecho=t=>(d.real[t]||0)+(d.activo&&d.activo.t===t?((d.activo.pausa||Date.now())-d.activo.ini)/H:0);
-const metas=()=>[...new Set(d.plan.map(p=>p.t))].filter(t=>t!=='Libre').map(t=>({t,p:d.plan.filter(q=>q.t===t).length,r:hecho(t)}));
+const metas=()=>[...new Set(d.plan.map(p=>p.t))].filter(t=>t!=='Libre').map(t=>({t,p:d.plan.filter(q=>q.t===t).length/60,r:hecho(t)}));
 const cuentan=m=>d.contar?m:m.filter(x=>!/^dorm/i.test(x.t));
 function porciento(m){const q=cuentan(m),p=q.reduce((a,x)=>a+x.p,0);return p?Math.round(q.reduce((a,x)=>a+Math.min(x.p,x.r),0)/p*100):0}
 function avance(){
@@ -193,14 +193,15 @@ if(d.sonido&&audio)[0,.3,.6].forEach(q=>{const o=audio.createOscillator(),g=audi
 }
 let hora=-1;
 function ahora(){
-const n=new Date(),h=n.getHours(),bs=bloques(),k=bs.findIndex(b=>esAhora(b,h)),b=bs[k],s=bs[(k+1)%bs.length];
+const n=new Date(),h=minuto(),bs=bloques(),k=bs.findIndex(b=>esAhora(b,h)),b=bs[k],s=bs[(k+1)%bs.length];
 const hoy=n.toDateString();
 if(d.fecha!==hoy){
 if(d.fecha){const fin=new Date(d.fecha).setHours(24,0,0,0),a=d.activo;
 if(a){const c=Math.min(a.pausa||fin,fin);d.real[a.t]=(d.real[a.t]||0)+Math.max(0,c-a.ini)/H;a.ini=new Date(n).setHours(0,0,0,0);if(a.pausa)a.pausa=a.ini}
 d.hist[clave(new Date(d.fecha))]=d.real;d.cumple[clave(new Date(d.fecha))]=porciento(metas().map(x=>({...x,r:d.real[x.t]||0})))}
 d.fecha=hoy;d.real={};guarda();hora=-1}
-if(h!==hora){if(hora>=0&&d.aviso&&!d.pausa&&d.plan[h].t!==d.plan[hora].t)alarma();hora=h;lista()}
+if(hora<0||d.plan[h].t!==d.plan[hora].t){if(hora>=0&&d.aviso&&!d.pausa&&d.plan[h].t!=='Libre')alarma();lista()}else if(h!==hora)lista();
+hora=h;
 $('#reloj').textContent=h+':'+dos(n.getMinutes());
 $('#fecha').textContent=n.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
 const t=$('#toca');
@@ -208,22 +209,24 @@ t.style.setProperty('--c',color(b.t));
 const a=d.activo,corre=a&&a.t===b.t,seg=t0=>{const q=Math.max(0,Math.floor(t0/1000));return Math.floor(q/3600)+':'+dos(Math.floor(q/60)%60)+':'+dos(q%60)},van=a?seg((a.pausa||Date.now())-a.ini):'';
 t.innerHTML=d.pausa?`Día en pausa<b>${seg(Date.now()-d.pausa)}</b>`:`<b>${esc(b.t)}</b>${hh(b.de)} – ${hh(b.de+b.n)}<br>${corre?'⏱ '+van+' · Toca para terminar':'▶ Toca para empezar'}`;
 t.disabled=!!d.pausa;
-const meta=d.plan.filter(q=>q.t===b.t).length,f=Math.min(100,hecho(b.t)/meta*100);
+const meta=d.plan.filter(q=>q.t===b.t).length/60,f=Math.min(100,hecho(b.t)/meta*100);
 const texto=d.pausa?'Pausado':corre&&a.pausa?'Pausado '+seg(Date.now()-a.pausa):f>=100?'¡Completado!':'';
 put('#agua',`${f?`<i style="width:${f}%"></i>`:''}<span></span>`);$('#agua span').textContent=texto;
+if(b.t==='Libre'&&!d.pausa){t.innerHTML='<b>Sin actividad</b>Agrégala en Planear';t.disabled=true}
+$('#agua').hidden=b.t==='Libre';
 $('#detener').hidden=!a||corre||!!d.pausa;
 if(a&&!corre)$('#detener').textContent=`Terminar ${a.t} (${van})`;
 $('#pausaAct').hidden=!a||!!d.pausa;
 if(a)$('#pausaAct').textContent=a.pausa?'Reanudar actividad':'Pausar actividad';
 avance();
-$('#sigue').textContent=bs.length>1?`${s.t} · ${hh(s.de)}`:'';
+$('#sigue').textContent=bs.length>1&&s.t!=='Libre'?`${s.t} · ${hh(s.de)}`:'';
 $('#pausa').textContent=d.pausa?'Reanudar el día':'Pausar el día';
 }
 function sigueAct(){const a=d.activo;a.ini+=Date.now()-a.pausa;delete a.pausa}
 $('#pausaAct').onclick=()=>{const a=d.activo;if(!a)return;a.pausa?sigueAct():a.pausa=Date.now();guarda();ahora()};
 $('#toca').onclick=()=>{
-const h=new Date().getHours(),t=d.plan[h].t,era=d.activo&&d.activo.t===t;
-detener();if(!era)d.activo={t,ini:Date.now()};
+const t=d.plan[minuto()].t,era=d.activo&&d.activo.t===t;
+if(t==='Libre')return;detener();if(!era)d.activo={t,ini:Date.now()};
 guarda();ahora();
 };
 $('#detener').onclick=()=>{detener();ahora()};
@@ -231,12 +234,13 @@ $('#pausa').onclick=()=>{d.pausa=d.pausa?0:Date.now();const a=d.activo;
 if(d.pausa){parar();const sola=!!a&&!a.pausa;if(sola)a.pausa=d.pausa;d.pausas.push({i:d.pausa,sola})}
 else{const u=d.pausas[d.pausas.length-1];if(u){u.f=Date.now();if(u.sola&&a)sigueAct()}}guarda();ahora()};
 
-$('#de').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}">${i}:00</option>`).join('');
-$('#a').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i+1}">${i+1}:00</option>`).join('');
-$('#editar').onclick=e=>{const b=e.target.closest('[data-de]');if(!b)return;const i=+b.dataset.de;$('#de').value=i;$('#a').value=(i+ +b.dataset.n)%24||24;$('#que').value=d.plan[i].t;scrollTo(0,0)};
+const campo=m=>dos(Math.floor(m/60)%24)+':'+dos(m%60);
+const enMin=v=>{const[h,m]=v.split(':');return h*60+ +m};
+$('#editar').onclick=e=>{const b=e.target.closest('[data-de]');if(!b)return;const i=+b.dataset.de,t=d.plan[i].t;$('#de').value=campo(i);$('#a').value=campo(i+ +b.dataset.n);$('#que').value=t==='Libre'?'':t;scrollTo(0,0)};
 $('#guardar').onclick=()=>{
-const de=+$('#de').value,a=+$('#a').value,n=(a-de+24)%24||24,t=$('#que').value.trim()||'Libre';
-for(let i=0;i<n;i++)d.plan[(de+i)%24]={t};
+if(!$('#de').value||!$('#a').value){$('#aviso').textContent='Elige la hora de inicio y la de fin.';return}
+const de=enMin($('#de').value),a=enMin($('#a').value),n=(a-de+1440)%1440||1440,t=$('#que').value.trim()||'Libre';
+for(let i=0;i<n;i++)d.plan[(de+i)%1440]={t};
 guarda();lista();ahora();$('#aviso').textContent=`Guardado: ${t}, ${hh(de)} – ${hh(a)}.`;
 };
 const nombres=[['Comida'],['Desayuno','Cena'],['Desayuno','Comida','Cena'],['Desayuno','Colación','Comida','Cena'],['Desayuno','Colación','Comida','Merienda','Cena']];
