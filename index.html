@@ -202,7 +202,7 @@ d.hist[clave(new Date(d.fecha))]=d.real;d.cumple[clave(new Date(d.fecha))]=porci
 d.fecha=hoy;d.real={};guarda();hora=-1}
 if(hora<0||d.plan[h].t!==d.plan[hora].t){if(hora>=0&&d.aviso&&!d.pausa&&d.plan[h].t!=='Libre')alarma();lista()}else if(h!==hora)lista();
 hora=h;
-$('#reloj').textContent=h+':'+dos(n.getMinutes());
+$('#reloj').textContent=hh(h);
 $('#fecha').textContent=n.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
 const t=$('#toca');
 t.style.setProperty('--c',color(b.t));
