@@ -82,6 +82,9 @@ nav button{font-size:24px!important;height:50px}nav .pri{background:var(--line)}
 .barras i{display:block;background:var(--ac);border-radius:6px 6px 0 0}
 .compra{display:flex;gap:10px;align-items:center;margin-top:8px}.compra input{width:22px;height:22px;flex:none}.compra span{flex:1}.compra :checked+span{text-decoration:line-through;color:var(--mut)}.compra button{padding:2px 10px}
 #frase{border-radius:0;position:fixed;inset:0;z-index:20;display:grid;place-content:center;text-align:center;padding:32px;background:var(--bg);font-size:30px;font-weight:800;line-height:1.35;border:0;width:100%}
+#menu{position:fixed;inset:0;z-index:15;background:#0007;display:flex;align-items:flex-end}
+#hoja{width:100%;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.cal button{padding:7px 0;border:0;border-radius:10px;background:none;font-weight:500}.cal .uso{background:var(--line)}.cal .bien{background:#2e9e62;color:#fff}.cal .hoy{outline:2px solid var(--ink)}
 </style>
 </head>
 <body>
@@ -112,26 +115,21 @@ nav button{font-size:24px!important;height:50px}nav .pri{background:var(--line)}
 <div id="editar"></div>
 </section>
 <section id="circ" hidden><h1>Plan contra real</h1>
-<div class="anillos"><div><div class="dona" id="circulo"><b>24 h</b></div>Plan original</div><div><div class="dona" id="real"><b id="pct">0%</b></div>Lo que hiciste hoy</div></div>
+<div class="anillos"><div><div class="dona" id="circulo"><b>24 h</b></div>Plan original</div><div><div class="dona" id="real"><b id="pct">0%</b></div>Lo que cumpliste hoy</div></div>
 <div id="leyenda"></div><div id="ficha" class="meta"></div></section>
 <section id="com" hidden>
 <h1>Comidas</h1><label>¿Cuántas vas a hacer?<select id="num"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><div id="platos"></div>
 <div class="ajuste"><b>Lista de compras</b><div class="fila"><input id="item" aria-label="Qué comprar" placeholder="Ej. jitomate" style="flex:1;width:auto"><button id="agregar" style="flex:none">Agregar</button></div><div id="compras"></div></div>
 </section>
-<section id="pomo" hidden>
-<h1>Pomodoro</h1><div id="aro"><div><p id="tiempo">25:00</p><p id="fase" class="mut"></p></div></div>
-<div class="dos"><button class="pri" id="iniciar">Iniciar</button><button id="reiniciar">Reiniciar</button></div>
-<div class="dos"><label>Trabajo (min)<input type="number" id="mt" min="1" max="120"></label><label>Descanso (min)<input type="number" id="md" min="1" max="60"></label></div>
-</section>
-<section id="est" hidden><h1>Estadísticas</h1><div id="resu"></div>
+<section id="reg" hidden><h1>Mis rutinas</h1>
+<p class="mut">Guarda el día de hoy y úsalo cuando quieras.</p>
+<label>Nombre<input id="rnombre" placeholder="Ej. Día de escuela"></label><button class="pri ancho" id="rguardar">Guardar el día</button>
+<p class="mut" id="raviso" style="margin:8px 0"></p><div id="rutinas"></div></section>
+<section id="est" hidden><h1>Calendario</h1>
 <div class="ajuste"><div class="mes"><button id="ant" aria-label="Mes anterior">‹</button><b id="mes"></b><button id="sig" aria-label="Mes siguiente">›</button></div><div class="cal" id="cal"></div><p class="mut" id="usados" style="margin-top:8px"></p>
 <label>Marcar en verde si cumplo al menos<select id="umbral" style="width:auto;flex:none"><option value="50">50 %</option><option value="60">60 %</option><option value="70">70 %</option><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option></select></label>
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="contar" style="width:20px;height:20px">Contar Dormir en el porcentaje</label></div>
-<h3 style="margin-top:14px">Pomodoro</h3><div id="epomo" class="cifras"></div>
-<h3 style="margin-top:14px">Actividad</h3><div id="eact" class="cifras"></div>
-<h3 style="margin-top:14px">¿Voy mejorando?</h3><div class="fila" id="rango"><button data-r="d" class="pri">Vs. ayer</button><button data-r="s">Semana</button><button data-r="m">Mes</button></div><div id="comp"></div>
-<h3 style="margin-top:14px">En qué se fue tu tiempo (7 días)</h3><div id="top"></div>
-<h3 style="margin-top:14px">Pausas del día</h3><div id="pausas" class="mut"></div></section>
+<div id="detalle" class="ajuste">Toca una fecha para ver qué hiciste.</div></section>
 <section id="conf" hidden><h1>Ajustes</h1>
 <div class="ajuste"><b>Apariencia</b><div class="fila" id="modos"><button data-m="">Automático</button><button data-m="light">Claro</button><button data-m="dark">Oscuro</button></div></div>
 <div class="ajuste"><b>Color principal</b><div class="fila" id="acentos"></div></div>
@@ -139,12 +137,13 @@ nav button{font-size:24px!important;height:50px}nav .pri{background:var(--line)}
 <div class="ajuste"><button class="ancho" id="limpiar" style="margin:0">Borrar lo marcado hoy</button></div>
 </section>
 </main>
-<nav><button data-v="ahora" class="pri" aria-label="Ahora"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#e8a02c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button><button data-v="planear" aria-label="Planear"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4a90d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></button><button data-v="circ" aria-label="Círculo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2fa88f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/></svg></button><button data-v="com" aria-label="Comidas"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#e2725b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-3 8 0 10"/></svg></button><button data-v="pomo" aria-label="Pomodoro"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#dc4a4a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 6.5V3M8 4l4 2.5L16 4"/></svg></button><button data-v="est" aria-label="Estadísticas"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#c27bd0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg></button><button data-v="conf" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#8b7cb8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></nav>
+<div id="menu" hidden><div id="hoja"></div></div>
+<nav><button data-v="ahora" class="pri" aria-label="Ahora"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#e8a02c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button><button data-v="planear" aria-label="Planear"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#4a90d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></button><button data-v="circ" aria-label="Círculo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#2fa88f" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/></svg></button><button data-v="com" aria-label="Comidas"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#e2725b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-3 8 0 10"/></svg></button><button data-v="reg" aria-label="Rutinas"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#dc4a4a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button data-v="est" aria-label="Calendario"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#c27bd0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5"/></svg></button><button data-v="conf" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#8b7cb8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></nav>
 <script>
 const $=s=>document.querySelector(s),dos=n=>String(n).padStart(2,'0');
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const colores=['#8b7cf0','#f2a65a','#4cbfa6','#ee7fa8','#5aa9e6','#c3c94f','#e56f6f','#a98467','#9aa0b5'];
-let d={plan:Array.from({length:1440},()=>({t:'Libre'})),num:3,platos:{},mt:25,md:5,pausa:0,horas:{},tema:'',acento:'',aviso:true,sonido:true,vibra:true,fecha:'',real:{},activo:null,hist:{},pom:{},pausas:[],compras:[],usos:{},cumple:{},umbral:70,contar:false};
+let d={plan:Array.from({length:1440},()=>({t:'Libre'})),num:3,platos:{},mt:25,md:5,pausa:0,horas:{},tema:'',acento:'',aviso:true,sonido:true,vibra:true,fecha:'',real:{},activo:null,hist:{},pom:{},pausas:[],compras:[],usos:{},cumple:{},umbral:70,contar:false,planes:{},rutinas:[],liga:{}};
 try{Object.assign(d,JSON.parse(localStorage.getItem('midia2'))||{})}catch(e){}
 const guarda=()=>{try{localStorage.setItem('midia2',JSON.stringify(d))}catch(e){}};
 
@@ -160,7 +159,8 @@ const esAhora=(b,m)=>(m-b.de+1440)%1440<b.n;
 function lista(){
 const h=minuto();
 $('#lista').innerHTML=$('#editar').innerHTML=bloques().map(b=>`<button class="bloque${esAhora(b,h)?' ya':''}" data-de="${b.de}" data-n="${b.n}" style="--c:${color(b.t)}"><time>${hh(b.de)} – ${hh(b.de+b.n)}</time><span>${esc(b.t)}</span></button>`).join('');
-$('#circulo').style.background='conic-gradient('+bloques().flatMap(b=>b.de+b.n>1440?[[b.de,1440,b.t],[0,b.de+b.n-1440,b.t]]:[[b.de,b.de+b.n,b.t]]).sort((a,b)=>a[0]-b[0]).map(([x,y,t])=>`${color(t)} ${x/4}deg ${y/4}deg`).join(',')+')';
+platos();
+//'conic-gradient('+bloques().flatMap(b=>b.de+b.n>1440?[[b.de,1440,b.t],[0,b.de+b.n-1440,b.t]]:[[b.de,b.de+b.n,b.t]]).sort((a,b)=>a[0]-b[0]).map(([x,y,t])=>`${color(t)} ${x/4}deg ${y/4}deg`).join(',')+')';
 avance();
 }
 const dur=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
@@ -169,20 +169,28 @@ const hecho=t=>(d.real[t]||0)+(d.activo&&d.activo.t===t?((d.activo.pausa||Date.n
 const metas=()=>[...new Set(d.plan.map(p=>p.t))].filter(t=>t!=='Libre').map(t=>({t,p:d.plan.filter(q=>q.t===t).length/60,r:hecho(t)}));
 const cuentan=m=>d.contar?m:m.filter(x=>!/^dorm/i.test(x.t));
 function porciento(m){const q=cuentan(m),p=q.reduce((a,x)=>a+x.p,0);return p?Math.round(q.reduce((a,x)=>a+Math.min(x.p,x.r),0)/p*100):0}
-function avance(){
-const m=metas(),q=cuentan(m),plan=q.reduce((a,x)=>a+x.p,0),ok=q.reduce((a,x)=>a+Math.min(x.p,x.r),0),total=m.reduce((a,x)=>a+x.r,0),base=Math.max(24,total);
-let g=0;const partes=m.filter(x=>x.r).map(x=>`${color(x.t)} ${g}deg ${g+=x.r/base*360}deg`);
-$('#real').style.background=`conic-gradient(${[...partes,`var(--line) ${g}deg 360deg`]})`;
+let sel;
+function anillos(){
+const m=metas(),queda={};m.forEach(x=>queda[x.t]=Math.min(x.p,x.r)*60);
+const tramos=bloques().flatMap(b=>b.de+b.n>1440?[[b.de,1440,b.t],[0,b.de+b.n-1440,b.t]]:[[b.de,b.de+b.n,b.t]]).sort((a,b)=>a[0]-b[0]);
+const pinta=real=>'conic-gradient('+tramos.map(([x,y,t])=>{let h=y;if(real){const u=Math.min(y-x,queda[t]||0);if(t!=='Libre')queda[t]-=u;h=x+u}
+return `${color(t)} ${x/4}deg ${h/4}deg,var(--line) ${h/4}deg ${y/4}deg`}).join(',')+')';
+$('#circulo').style.background=pinta(false);$('#real').style.background=pinta(true);
 $('#pct').textContent=porciento(m)+'%';
-if(d.fecha===new Date().toDateString()){const k=clave(new Date()),v=porciento(m);if(d.cumple[k]!==v){d.cumple[k]=v;guarda()}}
-sel=m.some(x=>x.t===sel)?sel:(m.find(x=>d.activo&&x.t===d.activo.t)||m[0]||{}).t;
+sel=m.some(x=>x.t===sel)?sel:(m[0]||{}).t;
 put('#leyenda',m.map((x,i)=>`<button data-i="${i}" class="${x.t===sel?'sel':''}" style="--c:${color(x.t)}" title="${esc(x.t)}" aria-label="${esc(x.t)}"></button>`).join(''));
-const x=m.find(y=>y.t===sel);
-put('#ficha',x?`<p style="--c:${color(x.t)}"><b>${esc(x.t)}</b><span>${Math.round(x.r/x.p*100)}%</span></p><div class="barra" style="--c:${color(x.t)}"><i style="width:${Math.min(100,x.r/x.p*100)}%"></i></div><p class="mut">${dur(x.r)} de ${dur(x.p)}</p>`:'Aún no hay actividades.');
+const x=m.find(y=>y.t===sel),f=x?Math.min(100,Math.round(x.r/x.p*100)):0;
+put('#ficha',x?`<p><b>${esc(x.t)}</b><span>${f} %</span></p><div class="barra" style="--c:${color(x.t)}"><i style="width:${f}%"></i></div><p class="mut">${dur(Math.min(x.r,x.p))} de ${dur(x.p)}</p>`:'Aún no hay actividades.');
 }
-let sel;const visto={};
+$('#leyenda').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=metas()[b.dataset.i].t;anillos()}};
+function avance(){
+anillos();
+if(d.fecha!==new Date().toDateString())return;
+const k=clave(new Date()),v=porciento(metas()),pl=bloques().filter(b=>b.t!=='Libre').map(b=>[b.de,b.n,b.t]);
+if(d.cumple[k]!==v||JSON.stringify(d.planes[k])!==JSON.stringify(pl)){d.cumple[k]=v;d.planes[k]=pl;guarda()}
+}
+const visto={};
 const put=(q,h)=>{if(visto[q]!==h){visto[q]=h;$(q).innerHTML=h}};
-$('#leyenda').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=metas()[b.dataset.i].t;avance()}};
 function detener(){const a=d.activo;if(!a)return;d.real[a.t]=hecho(a.t);d.activo=null;guarda();avance()}
 $('#limpiar').onclick=()=>{d.real={};d.activo=null;guarda();avance();$('#limpiar').textContent='Listo, marcas borradas'};
 let audio;
@@ -231,12 +239,42 @@ guarda();ahora();
 };
 $('#detener').onclick=()=>{detener();ahora()};
 $('#pausa').onclick=()=>{d.pausa=d.pausa?0:Date.now();const a=d.activo;
-if(d.pausa){parar();const sola=!!a&&!a.pausa;if(sola)a.pausa=d.pausa;d.pausas.push({i:d.pausa,sola})}
+if(d.pausa){const sola=!!a&&!a.pausa;if(sola)a.pausa=d.pausa;d.pausas.push({i:d.pausa,sola})}
 else{const u=d.pausas[d.pausas.length-1];if(u){u.f=Date.now();if(u.sola&&a)sigueAct()}}guarda();ahora()};
 
 const campo=m=>dos(Math.floor(m/60)%24)+':'+dos(m%60);
 const enMin=v=>{const[h,m]=v.split(':');return h*60+ +m};
-$('#editar').onclick=e=>{const b=e.target.closest('[data-de]');if(!b)return;const i=+b.dataset.de,t=d.plan[i].t;$('#de').value=campo(i);$('#a').value=campo(i+ +b.dataset.n);$('#que').value=t==='Libre'?'':t;scrollTo(0,0)};
+const COMIDAS=['Desayuno','Colación','Comida','Merienda','Cena'];
+const ir=v=>$('[data-v="'+v+'"]').click();
+let elegido;
+const hoja=h=>{$('#hoja').innerHTML=h;$('#menu').hidden=false};
+const op=(a,t)=>`<button class="ancho" data-a="${a}">${t}</button>`;
+$('#editar').onclick=$('#lista').onclick=e=>{const b=e.target.closest('[data-de]');if(!b)return;elegido={de:+b.dataset.de,n:+b.dataset.n,t:d.plan[+b.dataset.de].t};
+hoja(`<b>${esc(elegido.t)}</b> <span class="mut">${hh(elegido.de)} – ${hh(elegido.de+elegido.n)}</span>`+op('cambiar','Cambiar actividad')+(elegido.t==='Libre'?'':op('comida','Establecer como comida')+op('borrar','Borrar'))+op('no','Cancelar'))};
+$('#menu').onclick=e=>{
+if(e.target.id==='menu'){$('#menu').hidden=true;return}
+const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,{de,n,t}=elegido;
+if(a==='comida'){hoja('<b>¿Cuál comida es?</b>'+COMIDAS.map(c=>op(c,c)).join('')+op('no','Cancelar'));return}
+$('#menu').hidden=true;
+if(a==='cambiar'){ir('planear');$('#de').value=campo(de);$('#a').value=campo(de+n);$('#que').value=t==='Libre'?'':t}
+if(a==='borrar'){for(let i=0;i<n;i++)d.plan[(de+i)%1440]={t:'Libre'};for(const c in d.liga)if(d.liga[c]===de)delete d.liga[c]}
+if(COMIDAS.includes(a)){for(const c in d.liga)if(d.liga[c]===de)delete d.liga[c];d.liga[a]=de;if(!COMIDAS.some(c=>c.toLowerCase()===t.toLowerCase()))d.platos[a]=t;ir('com')}
+guarda();lista();ahora();
+};
+function rutinas(){$('#rutinas').innerHTML=d.rutinas.map((r,i)=>`<div class="meta"><p><b>${esc(r.n)}</b></p><p class="mut">${r.bl.map(x=>hh(x[0])+' '+esc(x[2])).join(' · ')}</p><div class="btns"><button data-u="${i}">Usar hoy</button><button data-q="${i}">Borrar</button></div></div>`).join('')||'<p class="mut">Todavía no tienes rutinas guardadas.</p>'}
+$('#rguardar').onclick=()=>{
+const bl=bloques().filter(b=>b.t!=='Libre').map(b=>[b.de,b.n,b.t]);
+if(!bl.length){$('#raviso').textContent='Primero agrega actividades en Planear.';return}
+const nom=$('#rnombre').value.trim()||'Rutina '+(d.rutinas.length+1),r={n:nom,bl,liga:{...d.liga}},i=d.rutinas.findIndex(x=>x.n===nom);
+if(i<0)d.rutinas.push(r);else d.rutinas[i]=r;
+guarda();rutinas();$('#rnombre').value='';$('#raviso').textContent='Guardada: '+nom;
+};
+$('#rutinas').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent=b.dataset.u!==undefined?'Toca otra vez para reemplazar':'Toca otra vez para borrar';return}
+if(b.dataset.q!==undefined)d.rutinas.splice(+b.dataset.q,1);
+else{const r=d.rutinas[+b.dataset.u];d.plan=Array.from({length:1440},()=>({t:'Libre'}));r.bl.forEach(([de,n,t])=>{for(let i=0;i<n;i++)d.plan[(de+i)%1440]={t}});d.liga={...r.liga};$('#raviso').textContent='Hoy usas: '+r.n;lista();ahora()}
+guarda();rutinas()};
+rutinas();
 $('#guardar').onclick=()=>{
 if(!$('#de').value||!$('#a').value){$('#aviso').textContent='Elige la hora de inicio y la de fin.';return}
 const de=enMin($('#de').value),a=enMin($('#a').value),n=(a-de+1440)%1440||1440,t=$('#que').value.trim()||'Libre';
@@ -245,9 +283,12 @@ guarda();lista();ahora();$('#aviso').textContent=`Guardado: ${t}, ${hh(de)} – 
 };
 const nombres=[['Comida'],['Desayuno','Cena'],['Desayuno','Comida','Cena'],['Desayuno','Colación','Comida','Cena'],['Desayuno','Colación','Comida','Merienda','Cena']];
 const sugerida={Desayuno:'08:00','Colación':'11:00',Comida:'14:00',Merienda:'17:00',Cena:'21:00'};
-function platos(){$('#platos').innerHTML=nombres[d.num-1].map(t=>`<div class="plato"><b>${t}</b><input type="time" aria-label="Hora de ${t}" data-h="${t}" value="${d.horas[t]||sugerida[t]}"><input class="que" aria-label="${t}" data-n="${t}" value="${esc(d.platos[t]||'')}" placeholder="¿Qué vas a comer?"></div>`).join('')}
+function platos(){
+const bs=bloques(),ver=['Desayuno','Colación','Comida','Merienda','Cena'].filter(t=>nombres[d.num-1].includes(t)||d.liga[t]!==undefined);
+put('#platos',ver.map(t=>{const b=bs.find(x=>x.de===d.liga[t]&&x.t!=='Libre')||bs.find(x=>x.t.toLowerCase()===t.toLowerCase());
+return `<div class="plato"><b>${t}</b><input type="time" aria-label="Hora de ${t}" data-h="${t}" value="${b?dos(Math.floor(b.de/60))+':'+dos(b.de%60):d.horas[t]||sugerida[t]}"${b?' disabled':''}><input class="que" aria-label="${t}" data-n="${t}" value="${esc(d.platos[t]||'')}" placeholder="¿Qué vas a comer?"></div>`}).join(''))}
 $('#num').value=d.num;platos();
-$('#num').onchange=e=>{d.num=+e.target.value;guarda();platos()};
+$('#num').onchange=e=>{d.num=+e.target.value;guarda();delete visto['#platos'];platos()};
 $('#platos').oninput=e=>{const x=e.target.dataset;if(x.h)d.horas[x.h]=e.target.value;else d.platos[x.n]=e.target.value;guarda()};
 
 const delVisor=document.documentElement.dataset.theme,acentos=['','#7553d6','#d6486f','#14806d','#2d6fd0','#b85a12'];
@@ -264,67 +305,35 @@ document.querySelectorAll('[data-o]').forEach(i=>{i.checked=d[i.dataset.o];i.onc
 $('#probar').onclick=()=>setTimeout(alarma,50);
 aspecto();
 
-let descanso=false,fin=0,resta=d.mt*60000;
-const pinta=()=>{const s=Math.ceil(resta/1000);$('#tiempo').textContent=dos(Math.floor(s/60))+':'+dos(s%60);$('#fase').textContent=descanso?'Descanso':'Concentración';$('#iniciar').textContent=fin?'Pausar':resta<(descanso?d.md:d.mt)*60000?'Reanudar':'Iniciar';const g=360*(1-resta/((descanso?d.md:d.mt)*60000));$('#aro').style.background=`conic-gradient(var(--ac) ${g}deg,var(--line) 0)`};
-function parar(){if(fin){resta=Math.max(0,fin-Date.now());fin=0;pinta()}}
-function reinicia(){fin=0;descanso=false;resta=d.mt*60000;pinta()}
-$('#iniciar').onclick=()=>{if(fin)parar();else{fin=Date.now()+resta;pinta()}};
-$('#reiniciar').onclick=reinicia;
-for(const k of['mt','md']){$('#'+k).value=d[k];$('#'+k).onchange=e=>{d[k]=Math.max(1,+e.target.value||1);e.target.value=d[k];guarda();reinicia()}}
 Object.keys(d.hist).forEach(k=>d.usos[k]=1);
-setInterval(()=>{usoHoy();if(fin){resta=fin-Date.now();if(resta<=0){if(!descanso){const k=clave(new Date()),x=d.pom[k]||{n:0,m:0};x.n++;x.m+=d.mt;d.pom[k]=x;guarda()}descanso=!descanso;resta=(descanso?d.md:d.mt)*60000;fin=Date.now()+resta;alarma()}pinta()}ahora()},500);
+setInterval(()=>{usoHoy();ahora()},500);
 
 const clave=f=>f.getFullYear()+'-'+dos(f.getMonth()+1)+'-'+dos(f.getDate());
 const hace=i=>{const f=new Date();f.setHours(12,0,0,0);f.setDate(f.getDate()-i);return f};
 const dia=k=>k===clave(new Date())?Object.fromEntries([...Object.keys(d.real),...(d.activo?[d.activo.t]:[])].map(t=>[t,hecho(t)])):d.hist[k]||{};
 const mins=k=>Math.round(Object.values(dia(k)).reduce((a,b)=>a+b,0)*60);
-let rango='d',salto=0;
+let salto=0,fechaVista;
 function calendario(){
 const h=new Date(),f=new Date(h.getFullYear(),h.getMonth()+salto,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),pre=clave(f).slice(0,8);
 $('#mes').textContent=f.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
 let c=['L','M','M','J','V','S','D'].map(x=>`<span class="mut">${x}</span>`).join('')+'<span></span>'.repeat((f.getDay()+6)%7),m=0,v=0;
-for(let i=1;i<=n;i++){const k=pre+dos(i),u=d.usos[k];if(u)m++;const ok=d.cumple[k]>=d.umbral;if(ok)v++;c+=`<span class="${ok?'bien':u?'uso':''}${k===clave(h)?' hoy':''}">${i}</span>`}
+for(let i=1;i<=n;i++){const k=pre+dos(i),u=d.usos[k];if(u)m++;const ok=d.cumple[k]>=d.umbral;if(ok)v++;c+=`<button data-k="${k}" class="${ok?'bien':u?'uso':''}${k===clave(h)?' hoy':''}">${i}</button>`}
 $('#cal').innerHTML=c;
 $('#usados').textContent=`Este mes: ${v} días en verde de ${m} usados · En total: ${Object.keys(d.usos).length} días usados`;
 }
 $('#umbral').value=d.umbral;$('#contar').checked=d.contar;
 $('#umbral').onchange=e=>{d.umbral=+e.target.value;guarda();calendario()};
-$('#contar').onchange=e=>{d.contar=e.target.checked;guarda();avance();stats()};
+$('#contar').onchange=e=>{d.contar=e.target.checked;guarda();avance();calendario()};
 $('#ant').onclick=()=>{salto--;calendario()};
 $('#sig').onclick=()=>{salto++;calendario()};
+function detalle(k){
+const hecho_=Object.entries(dia(k)).filter(x=>x[1]*60>=1),pl=d.planes[k]||[];
+$('#detalle').innerHTML=`<b>${new Date(k+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</b>${d.cumple[k]!==undefined?`<p class="mut">Cumplimiento: ${d.cumple[k]} %</p>`:''}<p style="margin-top:8px"><b>Lo que hiciste</b></p>${hecho_.map(([t,h])=>`<p>${esc(t)} · ${dur(h)}</p>`).join('')||'<p class="mut">No hay tiempo registrado.</p>'}${pl.length?'<p style="margin-top:8px"><b>Lo planeado</b></p>'+pl.map(([de,n,t])=>`<p class="mut">${hh(de)} – ${hh(de+n)} ${esc(t)}</p>`).join(''):''}`;
+}
+$('#cal').onclick=e=>{const k=e.target.dataset.k;if(k)detalle(k)};
 function usoHoy(){const k=clave(new Date());if(!d.usos[k]&&!document.hidden){d.usos[k]=1;guarda()}}
 
-function stats(){
-calendario();
-const hoy=clave(new Date()),claves=[...new Set([...Object.keys(d.hist),hoy])],activos=claves.filter(k=>mins(k)>0),total=activos.reduce((a,k)=>a+mins(k),0);
-let racha=0,i=mins(hoy)?0:1;while(mins(clave(hace(i)))){racha++;i++}
-const cifra=(v,t)=>`<div><b>${v}</b>${t}</div>`;
-const mejor=Math.max(0,...activos.map(mins));
-$('#resu').innerHTML=`<div class="cifras">${cifra(racha,'Racha (días)')}${cifra(activos.length,'Días activos')}${cifra(mejor+' min','Tu récord')}</div>`;
-const siete=[...Array(7).keys()].map(j=>clave(hace(j)));
-const po=ks=>ks.reduce((a,k)=>{const x=d.pom[k];if(x){a.n+=x.n;a.m+=x.m}return a},{n:0,m:0});
-$('#epomo').innerHTML=[['Hoy',[hoy]],['7 días',siete],['Siempre',Object.keys(d.pom)]].map(([t,ks])=>{const x=po(ks);return cifra(x.m+' min',`${t} · ${x.n} 🍅`)}).join('');
-const suman=ks=>ks.reduce((a,k)=>a+mins(k),0);
-$('#eact').innerHTML=[['Hoy',[hoy]],['7 días',siete],['Siempre',claves]].map(([t,ks])=>cifra(suman(ks)+' min',t)).join('');
-const dias=(ini,n)=>[...Array(n).keys()].map(j=>clave(hace(ini+j)));
-let ahoraK,antesK,na,nb;
-if(rango==='d'){ahoraK=dias(0,1);antesK=dias(1,1);na='Hoy';nb='Ayer'}
-else if(rango==='s'){const n=(new Date().getDay()+6)%7+1;ahoraK=dias(0,n);antesK=dias(7,n);na='Esta semana';nb='La pasada'}
-else{const f=new Date(),n=f.getDate(),a=new Date(f.getFullYear(),f.getMonth()-1,1),tope=new Date(f.getFullYear(),f.getMonth(),0).getDate();ahoraK=dias(0,n);antesK=[...Array(Math.min(n,tope)).keys()].map(j=>{a.setDate(j+1);return clave(a)});na='Este mes';nb='El pasado'}
-const prom=ks=>{const v=ks.filter(k=>d.cumple[k]!==undefined);return v.length?Math.round(v.reduce((t,k)=>t+d.cumple[k],0)/v.length):0};
-const verdes=ks=>ks.filter(k=>d.cumple[k]>=d.umbral).length;
-const filas=[['Minutos de actividad',suman,' min'],['Cumplimiento del plan',prom,' %'],['Pomodoros',ks=>po(ks).n,'']];
-if(rango!=='d')filas.push(['Días en verde',verdes,'']);
-const hay=antesK.some(k=>d.usos[k]||d.hist[k]);
-$('#comp').innerHTML=hay?filas.map(([t,fn,u])=>{const x=fn(ahoraK),y=fn(antesK),m=Math.max(x,y,1),dif=x-y;
-return `<div class="meta"><p><b>${t}</b><b style="color:${dif>0?'#2e9e62':dif<0?'#d9822b':'var(--mut)'}">${dif>0?'▲ +':dif<0?'▼ ':'= '}${dif}${u}</b></p>${[[na,x,'var(--ac)'],[nb,y,'var(--mut)']].map(([l,v,c])=>`<p class="mut" style="margin-top:6px"><span>${l}</span><span>${v}${u}</span></p><div class="barra" style="--c:${c};margin:2px 0"><i style="width:${v/m*100}%"></i></div>`).join('')}</div>`}).join(''):'<p class="meta mut">Aún no hay datos del periodo anterior para comparar.</p>';
-const suma={};siete.forEach(k=>Object.entries(dia(k)).forEach(([t,h])=>suma[t]=(suma[t]||0)+h));
-const orden=Object.entries(suma).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-$('#top').innerHTML=orden.map(([t,h])=>`<div class="meta"><p><b>${esc(t)}</b><span>${dur(h)}</span></p><div class="barra" style="--c:${color(t)}"><i style="width:${h/orden[0][1]*100}%"></i></div></div>`).join('')||'<p class="mut">Empieza una actividad en Ahora para ver datos.</p>';
-const hr=x=>new Date(x).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
-$('#pausas').innerHTML=d.pausas.filter(x=>new Date(x.i).toDateString()===new Date().toDateString()).map(x=>`<p>${hr(x.i)} – ${x.f?hr(x.f)+' · '+dur((x.f-x.i)/H):'en curso'}</p>`).join('')||'Sin pausas hoy.';
-}
-$('#rango').onclick=e=>{const r=e.target.dataset.r;if(r){rango=r;activa('#rango button',e.target);stats()}};
+function stats(){calendario()}
 function compras(){$('#compras').innerHTML=d.compras.map((c,i)=>`<label class="compra"><input type="checkbox" data-i="${i}"${c.ok?' checked':''}><span>${esc(c.t)}</span><button data-x="${i}" aria-label="Quitar">×</button></label>`).join('')}
 $('#agregar').onclick=()=>{const t=$('#item').value.trim();if(t){d.compras.push({t,ok:false});$('#item').value='';guarda();compras()}};
 $('#item').onkeydown=e=>{if(e.key==='Enter')$('#agregar').onclick()};
@@ -332,11 +341,11 @@ $('#compras').onchange=e=>{d.compras[e.target.dataset.i].ok=e.target.checked;gua
 $('#compras').onclick=e=>{const x=e.target.dataset.x;if(x!==undefined){e.preventDefault();d.compras.splice(x,1);guarda();compras()}};
 compras();
 const activa=(q,b)=>document.querySelectorAll(q).forEach(x=>x.classList.toggle('pri',x===b));
-$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;activa('nav button',b);if(v==='est')stats();document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);scrollTo(0,0)};
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;activa('nav button',b);if(v==='est')stats();if(v==='com')platos();if(v==='reg')rutinas();document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);scrollTo(0,0)};
 const des=$('#desliza');
 $('.puntos').onclick=e=>{const p=e.target.dataset.p;if(p)des.scrollTo({left:p*des.clientWidth,behavior:'smooth'})};
 des.onscroll=()=>activa('.puntos button',document.querySelector(`[data-p="${Math.round(des.scrollLeft/des.clientWidth)}"]`));
-ahora();pinta();usoHoy();
+ahora();usoHoy();
 let quita;
 function frase(){$('#frase').hidden=false;clearTimeout(quita);quita=setTimeout(()=>$('#frase').hidden=true,3000)}
 $('#frase').onclick=()=>$('#frase').hidden=true;
@@ -344,5 +353,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)frase()});
 frase();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<!-- v5-circulo -->
 </body>
 </html>
